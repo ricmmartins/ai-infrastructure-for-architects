@@ -12,7 +12,7 @@ The choice of compute pattern defines how much control and how much operation yo
 |-------------------------|---------------------------------|---------|------------|----------------------------------------|
 | Managed (Foundry)       | Speed and small team           | Low     | Low        | High volume or fine inference control  |
 | AKS + Engine            | Control/operations balance     | High    | Medium     | Team without Kubernetes/GPU maturity   |
-| HPC (CycleCloud/Slurm)  | Large-scale training           | Very high| High     | Online inference or short jobs         |
+| HPC (Slurm via CycleCloud, or Azure Batch) | Large-scale training           | Very high| High     | Online inference or short jobs         |
 
 Most teams start managed and only migrate when the cost per token or the requirement for inference customization starts to hurt.
 
@@ -20,13 +20,13 @@ Most teams start managed and only migrate when the cost per token or the require
 
 ## ND-series: what actually matters
 
-ND-series VMs (H100, H200, B200) are the foundation. The architect needs to know three things:
+ND-series VMs (H100, H200, GB200, GB300) are the foundation. The architect needs to know three things:
 
 - Amount of HBM per GPU (defines whether the model fits without aggressive quantization).
 - Presence of NVLink (scale-up inside the node).
 - InfiniBand option (scale-out between nodes).
 
-InfiniBand is almost always waste for inference. It is mandatory for distributed training of large models. Choosing the wrong SKU here locks the design for months.
+For inference that fits in one VM, InfiniBand is almost always waste. The exception is very large models served across VMs: Microsoft positions ND GB300 v6 for high-throughput inference. For distributed training of large models, InfiniBand is mandatory. Choosing the wrong SKU here locks the design for months.
 
 ---
 
@@ -47,6 +47,8 @@ Without this, the cluster becomes expensive and underutilized. With this, you ca
 ## CycleCloud / Slurm
 
 Serves jobs that last hours or days and need gang scheduling and InfiniBand. It does not serve online inference. The operational overhead is high and is only justified when the training job cannot restart from zero.
+
+Note that CycleCloud is not a scheduler. It provisions and scales the HPC infrastructure, and you run the scheduler (Slurm, PBS Pro, LSF, Grid Engine or HTCondor). CycleCloud Workspace for Slurm, a Marketplace solution, deploys CycleCloud, Slurm, networking and storage together. If you don't want to run a scheduler at all, Azure Batch is scheduling as a service, with no charge beyond VMs, storage and networking, and it runs tightly coupled MPI jobs, including multi-node training. Sources: [CycleCloud](https://learn.microsoft.com/azure/cyclecloud/overview) and [Azure Batch](https://learn.microsoft.com/azure/batch/batch-technical-overview) on Microsoft Learn, checked November 30, 2026.
 
 ---
 
@@ -71,7 +73,7 @@ If the answer to 3 is no and the volume is still low, stay managed. Migrating la
 |--------------------------------------|---------------------------------------|-----------------------------------|
 | Start fast, small team               | Foundry                               | Delivery speed                    |
 | Inference at scale with control      | AKS + vLLM/SGLang                     | Utilization and cost per token    |
-| Large model training                 | CycleCloud / Slurm                    | InfiniBand + scheduling           |
+| Large model training                 | Slurm via CycleCloud, or Azure Batch  | InfiniBand + scheduling           |
 | Mix of inference and training        | Separate environments                 | Different load profiles           |
 | Team without GPU experience          | Managed                               | Operational risk                  |
 

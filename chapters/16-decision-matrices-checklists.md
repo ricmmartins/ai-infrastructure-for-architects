@@ -30,7 +30,7 @@ The matrices and checklists below consolidate the content of the previous chapte
 |--------------------------------------|----------------------------|--------------------------------|
 | Start fast                           | Foundry / Managed          | Less operations                |
 | Inference at scale with control      | AKS + vLLM/SGLang          | Control/operations balance     |
-| Large-scale training                 | CycleCloud / Slurm         | Long jobs                      |
+| Large-scale training                 | Slurm via CycleCloud, or Batch | Long jobs                      |
 | High volume + sensitive data         | Hybrid (Managed + Self)    | Decision router                |
 
 ---
