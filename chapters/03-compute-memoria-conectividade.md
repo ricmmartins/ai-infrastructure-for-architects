@@ -45,8 +45,8 @@ Para o arquiteto, a memória em AI se resume a uma regra simples:
 
 | Aspecto              | Scale-up (NVLink)                  | Scale-out (InfiniBand / Ethernet)     |
 |----------------------|------------------------------------|---------------------------------------|
-| **Onde acontece**    | Dentro do nó (8 GPUs)             | Entre nós                              |
-| **Banda**            | Extremamente alta (900 GB/s+)      | Alta, mas menor (400–800 Gb/s)        |
+| **Onde acontece**    | Dentro do nó (8 GPUs na ND H100 v5; 4 na ND GB200/GB300 v6, com NVLink no rack NVL72) | Entre nós                              |
+| **Banda**            | Extremamente alta (900 GB/s+)      | Alta, mas menor (400–800 Gb/s por GPU) |
 | **Latência**         | Muito baixa                        | Mais alta                             |
 | **Melhor para**      | Tensor Parallel, grandes modelos   | Data Parallel, clusters grandes       |
 | **Limite**           | Número de GPUs no nó               | Quase ilimitado                       |
@@ -74,9 +74,9 @@ Para o arquiteto, a memória em AI se resume a uma regra simples:
 | Multi-agent com tools            | Rede normal (o gargalo não é a GPU) |
 
 ### 3. Impacto em Azure
-- **ND-series** (H100/H200/B200) já vêm com NVLink e opções de InfiniBand.
+- **ND-series** (H100, H200, GB200, GB300) já vêm com NVLink e opções de InfiniBand.
 - A escolha do SKU define o teto de scale-up.
-- Para scale-out, a decisão é se você usa AKS, CycleCloud/Slurm ou Foundry gerenciado.
+- Para scale-out, a decisão é se você usa AKS, Azure Batch, Slurm via CycleCloud ou Foundry gerenciado.
 
 ---
 
