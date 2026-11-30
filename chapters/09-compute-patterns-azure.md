@@ -12,7 +12,7 @@ A escolha do padrão de compute define o quanto de controle e o quanto de opera�
 |------------------------|---------------------------------|----------|-----------|----------------------------------------|
 | Gerenciado (Foundry)   | Velocidade e equipe pequena    | Baixo    | Baixa     | Volume alto ou controle fino de inference |
 | AKS + Engine           | Equilíbrio controle/operação   | Alto     | Média     | Equipe sem maturidade em Kubernetes/GPU |
-| HPC (CycleCloud/Slurm) | Training em larga escala       | Muito alto| Alta     | Inference online ou jobs curtos        |
+| HPC (Slurm via CycleCloud ou Azure Batch) | Training em larga escala       | Muito alto| Alta     | Inference online ou jobs curtos        |
 
 A maioria dos times começa gerenciado e só migra quando o custo por token ou o requisito de customização de inference passa a doer.
 
@@ -20,13 +20,13 @@ A maioria dos times começa gerenciado e só migra quando o custo por token ou o
 
 ## ND-series: o que realmente importa
 
-As VMs ND-series (H100, H200, B200) são a base. O arquiteto precisa saber três coisas:
+As VMs ND-series (H100, H200, GB200, GB300) são a base. O arquiteto precisa saber três coisas:
 
 - Quantidade de HBM por GPU (define se o modelo cabe sem quantização agressiva).
 - Presença de NVLink (scale-up dentro do nó).
 - Opção de InfiniBand (scale-out entre nós).
 
-InfiniBand é quase sempre desperdício para inference. É obrigatório para training distribuído de modelos grandes. Escolher a SKU errada aqui trava o design por meses.
+Para inference que cabe numa VM, InfiniBand é quase sempre desperdício. A exceção é inference de modelos muito grandes distribuída entre VMs: a Microsoft posiciona a ND GB300 v6 para inference de alta vazão. Já para training distribuído de modelos grandes, InfiniBand é obrigatório. Escolher a SKU errada aqui trava o design por meses.
 
 ---
 
@@ -47,6 +47,8 @@ Sem isso, o cluster fica caro e subutilizado. Com isso, você consegue custo por
 ## CycleCloud / Slurm
 
 Serve para jobs que duram horas ou dias e precisam de gang scheduling e InfiniBand. Não serve para inference online. O overhead operacional é alto e só se justifica quando o job de training não pode recomeçar do zero.
+
+Atenção: CycleCloud não é scheduler. Ele provisiona e escala a infraestrutura HPC, e você opera o scheduler (Slurm, PBS Pro, LSF, Grid Engine ou HTCondor). O CycleCloud Workspace for Slurm, do Marketplace, entrega CycleCloud, Slurm, rede e storage juntos. Se você não quer operar scheduler, o Azure Batch é scheduler como serviço, sem cobrança além de VMs, storage e rede, e roda jobs MPI acoplados, inclusive training multi-nó. Fontes: [CycleCloud](https://learn.microsoft.com/azure/cyclecloud/overview) e [Azure Batch](https://learn.microsoft.com/azure/batch/batch-technical-overview) na Microsoft Learn, verificadas em 30/11/2026.
 
 ---
 
@@ -71,7 +73,7 @@ Se a resposta para 3 for não e o volume ainda for baixo, fique no gerenciado. M
 |--------------------------------------|---------------------------------------|-----------------------------------|
 | Começar rápido, equipe pequena        | Foundry                               | Velocidade de entrega             |
 | Inference em escala com controle     | AKS + vLLM/SGLang                     | Utilization e custo por token     |
-| Training de modelo grande            | CycleCloud / Slurm                    | InfiniBand + scheduling           |
+| Training de modelo grande            | Slurm via CycleCloud, ou Azure Batch  | InfiniBand + scheduling           |
 | Mistura de inference e training      | Ambientes separados                   | Perfis de carga diferentes        |
 | Equipe sem experiência em GPU          | Gerenciado                            | Risco operacional                 |
 

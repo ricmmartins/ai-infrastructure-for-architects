@@ -30,7 +30,7 @@ As matrizes e checklists abaixo consolidam o conteúdo dos capítulos anteriores
 |--------------------------------------|----------------------------|--------------------------------|
 | Começar rápido                       | Foundry / Gerenciado       | Menor operação                  |
 | Inference em escala com controle     | AKS + vLLM/SGLang          | Equilíbrio controle/operação    |
-| Training em larga escala             | CycleCloud / Slurm         | Jobs longos                    |
+| Training em larga escala             | Slurm via CycleCloud, ou Batch | Jobs longos                    |
 | Alto volume + dados sensíveis        | Híbrido (Managed + Self)    | Router de decisão              |
 
 ---
