@@ -24,7 +24,8 @@
 
   <rect x="280" y="240" width="160" height="90" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
   <text x="360" y="280" text-anchor="middle" font-size="12" fill="#5a3d6a">Training</text>
-  <text x="360" y="300" text-anchor="middle" font-size="11" fill="#555">CycleCloud</text>
+  <text x="360" y="296" text-anchor="middle" font-size="11" fill="#555">Slurm via CycleCloud</text>
+  <text x="360" y="312" text-anchor="middle" font-size="11" fill="#555">ou Azure Batch</text>
 
   <rect x="480" y="240" width="160" height="90" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
   <text x="560" y="280" text-anchor="middle" font-size="12" fill="#5a3d6a">Agents</text>
