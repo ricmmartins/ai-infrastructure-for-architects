@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" font-family="Segoe UI, Arial, sans-serif" role="img">
-  <title>Case Study: Agent com RAG</title>
-  <desc>Arquitetura de um agent que usa RAG e tools com limites claros.</desc>
+  <title>Case Study: Agent with RAG</title>
+  <desc>Architecture of an agent that uses RAG and tools with clear limits.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#666"/>
     </marker>
   </defs>
 
-  <text x="340" y="30" text-anchor="middle" font-weight="bold" font-size="16" fill="#1a3a5c">Case: Agent + RAG Controlado</text>
+  <text x="340" y="30" text-anchor="middle" font-weight="bold" font-size="16" fill="#1a3a5c">Case: Controlled Agent + RAG</text>
 
   <rect x="40" y="60" width="110" height="40" rx="6" fill="#fff2cc" stroke="#d6b656"/>
   <text x="95" y="85" text-anchor="middle" font-size="11" fill="#7a5900">User</text>
@@ -25,8 +25,8 @@
   <text x="450" y="65" text-anchor="middle" font-size="10" fill="#1a3a5c">RAG / Search</text>
 
   <rect x="390" y="95" width="120" height="40" rx="6" fill="#d5e8d4" stroke="#82b366"/>
-  <text x="450" y="120" text-anchor="middle" font-size="10" fill="#2d5a1b">Tools (limitadas)</text>
+  <text x="450" y="120" text-anchor="middle" font-size="10" fill="#2d5a1b">Tools (limited)</text>
 
-  <text x="340" y="170" text-anchor="middle" font-size="11" fill="#333">Limite de steps + observabilidade de custo</text>
-  <text x="340" y="190" text-anchor="middle" font-size="11" fill="#333">HITL para ações críticas</text>
+  <text x="340" y="170" text-anchor="middle" font-size="11" fill="#333">Step limit + cost observability</text>
+  <text x="340" y="190" text-anchor="middle" font-size="11" fill="#333">HITL for critical actions</text>
 </svg>

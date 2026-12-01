@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" font-family="Segoe UI, Arial, sans-serif" role="img">
-  <title>Case Study: Inference em Escala</title>
-  <desc>Arquitetura simplificada de um sistema de inference de alto volume.</desc>
+  <title>Case Study: Inference at Scale</title>
+  <desc>Simplified architecture of a high-volume inference system.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#666"/>
     </marker>
   </defs>
 
-  <text x="360" y="30" text-anchor="middle" font-weight="bold" font-size="16" fill="#1a3a5c">Case: Inference de Alto Volume</text>
+  <text x="360" y="30" text-anchor="middle" font-weight="bold" font-size="16" fill="#1a3a5c">Case: High-Volume Inference</text>
 
   <rect x="40" y="60" width="120" height="45" rx="6" fill="#fff2cc" stroke="#d6b656"/>
   <text x="100" y="88" text-anchor="middle" font-size="11" fill="#7a5900">API Gateway</text>
@@ -28,6 +28,6 @@
   <text x="465" y="128" text-anchor="middle" font-size="11" fill="#2d5a1b">Decode Pool</text>
 
   <text x="360" y="180" text-anchor="middle" font-size="11" fill="#333">Disaggregated serving + continuous batching</text>
-  <text x="360" y="200" text-anchor="middle" font-size="11" fill="#333">ND-series + vLLM no AKS</text>
-  <text x="360" y="230" text-anchor="middle" font-size="11" fill="#555">Resultado: melhor utilization e TTFT controlado</text>
+  <text x="360" y="200" text-anchor="middle" font-size="11" fill="#333">ND-series + vLLM on AKS</text>
+  <text x="360" y="230" text-anchor="middle" font-size="11" fill="#555">Result: better utilization and controlled TTFT</text>
 </svg>

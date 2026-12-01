@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" font-family="Segoe UI, Arial, sans-serif" role="img">
-  <title>Mapa de Conceitos do Handbook</title>
-  <desc>Visão geral dos principais conceitos cobertos no AI for Architects.</desc>
+  <title>Handbook Concept Map</title>
+  <desc>Overview of the main concepts covered in AI for Architects.</desc>
 
-  <text x="360" y="35" text-anchor="middle" font-weight="bold" font-size="18" fill="#1a3a5c">Mapa de Conceitos</text>
+  <text x="360" y="35" text-anchor="middle" font-weight="bold" font-size="18" fill="#1a3a5c">Concept Map</text>
 
   <rect x="40" y="70" width="150" height="60" rx="8" fill="#dae8fc" stroke="#6c8ebf"/>
   <text x="115" y="105" text-anchor="middle" font-size="12" fill="#1a3a5c">Foundations</text>
@@ -19,5 +19,5 @@
   <text x="360" y="170" text-anchor="middle" font-size="13" fill="#333">Training · Inference · Agents · RAG · Open Weights</text>
   <text x="360" y="195" text-anchor="middle" font-size="13" fill="#333">HBM · NVLink · Prefill/Decode · Continuous Batching</text>
   <text x="360" y="220" text-anchor="middle" font-size="13" fill="#333">Foundry · AKS · ND-series · Landing Zones</text>
-  <text x="360" y="255" text-anchor="middle" font-size="12" fill="#555">O arquiteto decide com base em trade-offs, não em hype.</text>
+  <text x="360" y="255" text-anchor="middle" font-size="12" fill="#555">The architect decides on trade-offs, not hype.</text>
 </svg>
