@@ -2,7 +2,7 @@
   <title>Visão geral do Microsoft Foundry para Arquitetos</title>
   <desc>Camadas principais do Microsoft Foundry do ponto de vista de system design.</desc>
 
-  <text x="360" y="35" text-anchor="middle" font-weight="bold" font-size="18" fill="#1a3a5c">Microsoft Foundry — Visão do Arquiteto</text>
+  <text x="360" y="35" text-anchor="middle" font-weight="bold" font-size="18" fill="#1a3a5c">Microsoft Foundry: a visão do arquiteto</text>
 
   <!-- Models -->
   <rect x="40" y="70" width="200" height="70" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2"/>

@@ -1,37 +1,37 @@
-# Capítulo 8 — Microsoft Foundry e Padrões de Agentes
+# Capítulo 8: Microsoft Foundry e padrões de agentes
 
-Foundry tira a operação de GPU da sua mesa. O que sobra é decidir o que você não pode terceirizar: limites de agent, data residency e quando o custo de um loop de tools justifica o risco.
+O Foundry tira a operação de GPU da sua mesa. Algumas decisões continuam com você: os limites do agente, a data residency e quando o custo de um loop de tools justifica o risco.
 
 ---
 
 ## O que a plataforma realmente abstrai
 
-Foundry dá acesso a modelos, orquestração de agents e avaliação em um ambiente gerenciado. Isso reduz o tempo para o primeiro agent funcionar. Não reduz a responsabilidade pelas decisões que afetam custo, risco e qualidade.
+O Foundry entrega modelos, orquestração de agentes e avaliação em um ambiente gerenciado. Isso encurta o caminho até o primeiro agente funcionando. As decisões que afetam custo, risco e qualidade continuam sendo suas.
 
 ![Visão geral do Microsoft Foundry para Arquitetos](../assets/ch8-foundry-overview.svg)
 
 | Camada              | O que a plataforma faz                    | O que continua sendo seu problema          |
 |---------------------|-------------------------------------------|--------------------------------------------|
-| Model Catalog       | Disponibiliza modelos closed e open       | Escolher o modelo e o ponto de roteamento  |
-| Agent Service       | Roda o loop, tools e memória                | Definir limites de steps, tools e HITL     |
+| Catálogo de modelos | Disponibiliza modelos fechados e abertos  | Escolher o modelo e o ponto de roteamento  |
+| Agent Service       | Roda o loop, as tools e a memória         | Definir limites de steps, tools e HITL     |
 | Evaluation          | Oferece métricas de qualidade e segurança   | Decidir quais métricas importam para o negócio |
 | Infraestrutura      | Provisiona compute, rede e identidade     | Isolamento, governança e data residency    |
 
-Na prática, a maioria dos times usa Foundry para entregar o primeiro agent e só sai dele quando o custo por execução ou o requisito de controle de inference fica maior do que a plataforma resolve.
+Na prática, a maioria dos times usa o Foundry para entregar o primeiro agente e só sai dele quando o custo por execução, ou a necessidade de controlar a inference, passa do que a plataforma resolve.
 
 ---
 
-## Padrões de agents e quando cada um quebra
+## Padrões de agentes e quando cada um quebra
 
 ![Padrões de Agentes no Foundry](../assets/ch8-agent-patterns.svg)
 
 | Padrão              | Complexidade | Controle | Quando funciona                        | Quando quebra                              |
 |--------------------|--------------|----------|----------------------------------------|--------------------------------------------|
-| Single Agent       | Baixa        | Alto     | Tarefa bem definida, poucos tools      | Precisa de especialização ou contexto longo |
-| Agent + Tools      | Média        | Alto     | Maioria dos casos de negócio            | Tools têm side-effects sem HITL            |
-| Multi-Agent        | Alta         | Médio    | Processo com etapas claramente separadas | Coordenação fica mais cara que o valor     |
+| Agente único       | Baixa        | Alto     | Tarefa bem definida, poucas tools      | Precisa de especialização ou contexto longo |
+| Agente + tools     | Média        | Alto     | Maioria dos casos de negócio            | Tools com efeitos colaterais e sem HITL    |
+| Multi-agent        | Alta         | Médio    | Processo com etapas bem separadas      | A coordenação custa mais do que entrega    |
 
-Comece com Single Agent ou Agent + Tools. Multi-Agent só vale quando você já mediu que um agent único não consegue manter qualidade ou que o custo de contexto está explodindo.
+Comece com um agente único ou um agente com tools. Multi-agent só vale depois que você medir que um agente sozinho não mantém a qualidade, ou que o custo de contexto está explodindo.
 
 ---
 
@@ -39,48 +39,48 @@ Comece com Single Agent ou Agent + Tools. Multi-Agent só vale quando você já 
 
 | Critério                     | Foundry                          | AKS + vLLM/SGLang                     |
 |------------------------------|----------------------------------|---------------------------------------|
-| Tempo até o primeiro agent   | Dias                             | Semanas                               |
-| Controle de inference        | Limitado                         | Total (quantização, batching, cache)  |
+| Tempo até o primeiro agente  | Dias                             | Semanas                               |
+| Controle da inference        | Limitado                         | Total (quantização, batching, cache)  |
 | Operação de GPU              | Baixa                            | Alta                                  |
 | Custo em volume alto e estável| Pode ficar mais caro             | Costuma ficar menor                   |
 | Data residency / isolamento  | Depende da configuração           | Total                                 |
 
-Foundry ganha quando a equipe é pequena ou o volume ainda não justifica operar GPU. Self-managed ganha quando o custo por milhão de tokens ou o requisito de dados que não podem sair do perímetro passam a ser o problema principal.
+O Foundry ganha quando a equipe é pequena ou o volume ainda não justifica operar GPU. O self-managed ganha quando o custo por milhão de tokens, ou a exigência de que os dados fiquem no perímetro, vira o problema principal.
 
 ---
 
 ## Governança que importa
 
-Três pontos que quebram agents em produção:
+Três coisas quebram agentes em produção:
 
-1. Tools com side-effects sem aprovação humana.
-2. Ausência de limite de steps (o custo cresce sem teto).
-3. Falta de observabilidade do loop inteiro (não só do modelo).
+1. Tools com efeitos colaterais sem aprovação humana.
+2. Nenhum limite de steps, e o custo cresce sem teto.
+3. Observabilidade que cobre o modelo, mas não o loop inteiro.
 
-Mesmo no Foundry você precisa de custo por execução, número de steps, taxa de falha de tools e um caminho de fallback simples.
+Mesmo no Foundry você precisa de custo por execução, número de steps, taxa de falha das tools e um caminho de fallback simples.
 
 ---
 
-## Quando usar / quando não usar
+## Quando usar e quando não usar
 
 | Situação                              | Recomendação                          | Motivo principal                     |
 |--------------------------------------|---------------------------------------|--------------------------------------|
-| Primeiro agent, equipe pequena       | Foundry                               | Velocidade de entrega                |
-| Volume alto e custo por token importa| AKS + engine open source              | Controle de utilization              |
+| Primeiro agente, equipe pequena      | Foundry                               | Velocidade de entrega                |
+| Volume alto, custo por token importa | AKS + engine open source              | Controle da utilização               |
 | Dados sensíveis que não podem sair    | Self-managed ou híbrido                | Data residency                       |
-| Precisa de fine-tuning profundo      | Avaliar self-managed                  | Foundry tem limites de customização    |
-| Requisitos de rede muito específicos  | Self-managed                          | Controle de isolamento               |
+| Precisa de fine-tuning profundo      | Avaliar self-managed                  | O Foundry tem limites de customização  |
+| Requisitos de rede muito específicos  | Self-managed                          | Controle do isolamento               |
 
 ---
 
 ## Checklist
 
 - [ ] Sei o que o Foundry tira da minha mesa e o que continua sendo meu problema?
-- [ ] Tenho limite de steps e HITL definidos antes de colocar o agent em produção?
-- [ ] Consigo justificar Foundry vs self-managed com número de volume ou requisito de dados?
+- [ ] Limite de steps e HITL estão definidos antes de o agente ir para produção?
+- [ ] Consigo justificar Foundry vs self-managed com números de volume ou requisitos de dados?
 - [ ] O custo por execução é observável?
-- [ ] Existe fallback simples se o loop de tools falhar?
+- [ ] Existe um fallback simples se o loop de tools falhar?
 
 ---
 
-Próximo capítulo: Compute Patterns no Azure. É onde as decisões de plataforma encontram as escolhas concretas de SKU e orquestração.
+Próximo capítulo: Padrões de compute no Azure, onde as decisões de plataforma encontram as escolhas concretas de SKU e orquestração.

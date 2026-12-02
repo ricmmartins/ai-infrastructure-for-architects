@@ -1,12 +1,12 @@
-# Capítulo 5 — RAG e Retrieval Architectures
+# Capítulo 5: RAG e arquiteturas de retrieval
 
-RAG não é um banco de vetores com um LLM na frente. É a decisão de onde colocar a verdade e quanto de latência você aceita para isso.
+RAG é uma decisão sobre onde fica a verdade e quanta latência você aceita para chegar até ela. Um banco de vetores com um LLM na frente é só uma das formas de implementar essa decisão.
 
 ---
 
 ## Por que existe
 
-Modelos têm conhecimento congelado no treinamento. RAG traz informação externa no momento da geração. Para o arquiteto isso é um trade-off de latência, frescor, custo e precisão.
+O conhecimento de um modelo fica congelado no momento do treinamento. O RAG traz informação externa na hora da geração. Para o arquiteto, isso é um trade-off entre latência, frescor, custo e precisão.
 
 ---
 
@@ -14,7 +14,7 @@ Modelos têm conhecimento congelado no treinamento. RAG traz informação extern
 
 ![Fluxo básico de RAG](../assets/ch5-rag-flow.svg)
 
-Query chega, retrieval busca documentos, documentos entram no contexto, modelo gera. O retrieval está no caminho de latência. Cada milissegundo na busca é milissegundo que o usuário espera.
+A pergunta chega, o retrieval busca documentos, os documentos entram no contexto e o modelo gera. O retrieval está no caminho da latência: cada milissegundo de busca é um milissegundo que o usuário espera.
 
 ---
 
@@ -24,45 +24,45 @@ Query chega, retrieval busca documentos, documentos entram no contexto, modelo g
 
 | Padrão              | Complexidade | Latência   | Precisão     | Quando usar                          | Quando não usar                     |
 |--------------------|--------------|-----------|-------------|--------------------------------------|-------------------------------------|
-| RAG Simples        | Baixa        | Baixa     | Média       | Conhecimento estático, FAQs          | Queries que precisam de precisão alta |
-| Hybrid Search      | Média        | Média     | Alta        | Maioria dos casos de produção        | Volume baixo onde simples basta     |
-| Agentic RAG        | Alta         | Alta      | Muito alta  | Queries complexas, multi-hop         | SLA agressivo de latência            |
+| RAG simples        | Baixa        | Baixa     | Média       | Conhecimento estático, FAQs          | Perguntas que exigem precisão alta  |
+| Busca híbrida      | Média        | Média     | Alta        | Maioria dos casos de produção        | Volume baixo em que o simples basta |
+| Agentic RAG        | Alta         | Alta      | Muito alta  | Perguntas complexas, multi-hop       | SLA agressivo de latência            |
 | Graph RAG          | Alta         | Média-Alta| Alta        | Dados com relacionamentos fortes     | Dados sem estrutura de grafo        |
 
 ---
 
 ## Decisões
 
-Onde vive o índice? Managed (Azure AI Search) reduz operação e cobra por query. Self-hosted dá controle e adiciona operação. Em volume baixo, managed quase sempre ganha.
+Onde fica o índice? Um serviço gerenciado (Azure AI Search, hoje chamado Foundry IQ na Microsoft Learn) reduz operação e cobra por consulta. Self-hosted dá controle e acrescenta operação. Em volume baixo, o gerenciado quase sempre ganha.
 
-Estratégia de retrieval: vector puro é rápido e perde matches exatos. Hybrid melhora precisão na maioria dos casos. Reranking aumenta precisão e adiciona 100–300 ms.
+Estratégia de retrieval: busca só vetorial é rápida, mas perde correspondências exatas. A busca híbrida melhora a precisão na maioria dos casos. O reranking aumenta ainda mais a precisão e soma 100–300 ms.
 
-Frescor: dados quase estáticos aceitam reindexação periódica. Dados que mudam com frequência precisam de indexação incremental. Dados em tempo real raramente cabem em RAG tradicional sem cache curto.
+Frescor: dados que quase não mudam aceitam reindexação periódica. Dados que mudam com frequência precisam de indexação incremental. Dados em tempo real raramente cabem no RAG tradicional sem um cache de vida curta.
 
-Cada retrieval adiciona tipicamente 50–200 ms. Agentic RAG pode multiplicar o número de retrievals e a latência.
+Cada retrieval soma em geral 50–200 ms, e o agentic RAG pode multiplicar tanto o número de retrievals quanto a latência.
 
 ---
 
-## Quando usar / quando não usar
+## Quando usar e quando não usar
 
 | Situação                              | Recomendação                          | O que quebra se errar                     |
 |--------------------------------------|---------------------------------------|-------------------------------------------|
-| Conhecimento interno da empresa      | RAG Hybrid                            | Só fine-tuning: dados ficam desatualizados |
-| Dados que mudam constantemente       | RAG com indexação incremental         | Fine-tuning: lento demais                 |
-| Necessidade de citação de fontes      | RAG                                   | Sem RAG: modelo inventa fonte             |
-| Tarefa puramente generativa          | Sem RAG                               | RAG: latência desnecessária               |
-| Volume muito alto + dados estáticos  | Avaliar fine-tuning ou cache          | RAG puro: custo por query sobe            |
+| Conhecimento interno da empresa      | RAG com busca híbrida                 | Só fine-tuning: os dados ficam desatualizados |
+| Dados que mudam o tempo todo         | RAG com indexação incremental         | Fine-tuning: lento demais                 |
+| Necessidade de citar fontes           | RAG                                   | Sem RAG: o modelo inventa a fonte         |
+| Tarefa puramente generativa          | Sem RAG                               | RAG: latência sem benefício               |
+| Volume muito alto + dados estáticos  | Avaliar fine-tuning ou cache          | RAG puro: o custo por consulta sobe       |
 
 ---
 
 ## Checklist
 
-- [ ] Consigo explicar por que RAG coloca latência no caminho crítico?
-- [ ] Sei a diferença entre RAG simples, hybrid e agentic?
-- [ ] Tenho critério para decidir entre managed e self-hosted?
+- [ ] Consigo explicar por que o RAG põe latência no caminho crítico?
+- [ ] Sei a diferença entre RAG simples, com busca híbrida e agentic?
+- [ ] Tenho critério para decidir entre gerenciado e self-hosted?
 - [ ] Entendo o trade-off entre frescor dos dados e complexidade de indexação?
-- [ ] Consigo mapear uma arquitetura RAG para Azure?
+- [ ] Consigo mapear uma arquitetura de RAG para Azure?
 
 ---
 
-Próximo: Agents e Sistemas Agentic. Onde o sistema deixa de só responder e passa a agir.
+Próximo: Agentes e sistemas agentic, onde o sistema deixa de só responder e passa a agir.

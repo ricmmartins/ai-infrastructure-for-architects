@@ -1,65 +1,65 @@
-# Capítulo 4 — Inference em Escala
+# Capítulo 4: Inference em escala
 
-O segredo de uma boa arquitetura de inference não é ter mais GPU. É não desperdiçar a GPU que você já tem.
+Uma boa arquitetura de inference tira mais das GPUs que já tem antes de pedir mais GPU.
 
-Para a parte operacional de como rodar e troubleshootar esses engines em produção, veja o [AI for Infra Pros](https://www.ai4infra.com/).
+Para a parte operacional de como rodar e investigar problemas dessas engines em produção, veja o [AI for Infra Pros](https://www.ai4infra.com/).
 
 ---
 
 ## O problema que o arquiteto precisa resolver
 
-Inference de LLM não é um request-response normal. Ela tem duas fases com requisitos completamente diferentes. Ignorar essa diferença leva a clusters caros e subutilizados.
+Inference de LLM tem duas fases com requisitos muito diferentes, então ela não se comporta como um request-response comum. Ignorar essa diferença leva a clusters caros e subutilizados.
 
 ---
 
-## Prefill vs Decode
+## Prefill vs decode
 
 ![Prefill vs Decode](../assets/ch4-prefill-decode.svg)
 
 | Fase       | O que faz                          | Gargalo          | Impacto principal     |
 |------------|------------------------------------|------------------|-----------------------|
-| Prefill    | Processa o prompt inteiro de uma vez | Compute (FLOPs)  | Time to First Token (TTFT) |
+| Prefill    | Processa o prompt inteiro de uma vez | Compute (FLOPs)  | Time to first token (TTFT) |
 | Decode     | Gera um token por vez              | Memória (KV cache) | Throughput (tokens/s) |
 
-Prompts longos sobrecarregam o Prefill. Gerações longas sobrecarregam o Decode e o HBM. Um único pool de GPU raramente otimiza as duas fases ao mesmo tempo.
+Prompts longos pesam no prefill. Gerações longas pesam no decode e na HBM. Um único pool de GPU raramente otimiza as duas fases ao mesmo tempo.
 
 ---
 
-## Continuous Batching
+## Continuous batching
 
-Em vez de esperar um batch completo, o sistema adiciona e remove requests dinamicamente.
+O sistema adiciona e remove requisições do batch conforme elas chegam e terminam, em vez de esperar um batch completo.
 
-Benefício: maior utilization de GPU. Trade-off: pode aumentar a latência de requests individuais se o batch ficar muito grande.
+Isso aumenta a utilização da GPU. O trade-off é que requisições individuais podem ficar mais lentas se o batch crescer demais.
 
-Continuous batching é quase sempre desejável em produção. O limite é o quanto de latência adicional você aceita.
+Continuous batching é quase sempre a escolha certa em produção. O limite é quanta latência extra você aceita.
 
 ---
 
 ## PagedAttention
 
-Técnica que trata o KV cache como páginas de memória (similar a virtual memory). Reduz fragmentação de HBM e permite batches maiores e contextos mais longos no mesmo GPU. É a base de engines modernas como vLLM.
+O PagedAttention gerencia o KV cache em páginas, como a memória virtual de um sistema operacional. Ele reduz a fragmentação da HBM e permite batches maiores e contextos mais longos na mesma GPU. Engines modernas como o vLLM são construídas sobre ele.
 
-Engines que implementam PagedAttention (vLLM, SGLang) conseguem servir mais usuários por GPU do que implementações ingênuas.
+Engines que implementam PagedAttention (vLLM, SGLang) atendem mais usuários por GPU do que implementações ingênuas.
 
 ---
 
-## Disaggregated Serving
+## Disaggregated serving
 
 ![Disaggregated Serving](../assets/ch4-disaggregated-serving.svg)
 
-Separa os GPUs em dois pools: Prefill otimizado para compute e Decode otimizado para memória e throughput.
+O disaggregated serving separa as GPUs em dois pools: um para prefill, ajustado para compute, e outro para decode, ajustado para memória e throughput.
 
-Vale a pena quando há grande variação de tamanho de prompt, necessidade de otimizar TTFT e throughput ao mesmo tempo, e clusters grandes (dezenas ou centenas de GPUs).
+Vale a pena quando o tamanho dos prompts varia muito, quando TTFT e throughput precisam melhorar juntos e em clusters grandes (dezenas ou centenas de GPUs).
 
-Custo da complexidade: precisa transferir o KV cache entre pools e exige orquestração mais sofisticada. Nem sempre compensa em clusters pequenos.
+O custo é complexidade: o KV cache precisa passar de um pool para o outro e a orquestração fica mais sofisticada. Em clusters pequenos, muitas vezes não compensa.
 
 ---
 
-## Speculative Decoding
+## Speculative decoding
 
-Usa um modelo menor e mais rápido para adivinhar vários tokens, que depois são verificados pelo modelo grande. Pode aumentar o throughput em 1,5–2,5×. Adiciona complexidade e latência no caminho crítico. Funciona melhor em certos tipos de geração.
+Um modelo menor e mais rápido adivinha vários tokens, e o modelo grande confere. Isso pode aumentar o throughput em 1,5–2,5×. Também adiciona complexidade e latência no caminho crítico, e funciona melhor em alguns tipos de geração do que em outros.
 
-Use quando o throughput é o gargalo e você tem capacidade de operar dois modelos.
+Use quando o throughput for o gargalo e você tiver como operar dois modelos.
 
 ---
 
@@ -69,32 +69,32 @@ Use quando o throughput é o gargalo e você tem capacidade de operar dois model
 |-----------------------------|----------------------------------|--------------|
 | Menor TTFT                  | Prefill otimizado + batch pequeno | Média       |
 | Maior throughput            | Continuous batching + PagedAttention | Baixa-Média |
-| Ambos (TTFT + throughput)   | Disaggregated Serving            | Alta         |
+| Os dois (TTFT + throughput) | Disaggregated serving            | Alta         |
 | Custo por token             | Quantização + batching agressivo | Média       |
 | Simplicidade operacional    | Engine gerenciada (Foundry)      | Baixa        |
 
 ---
 
-## Quando usar / quando não usar
+## Quando usar e quando não usar
 
 | Situação                              | Recomendação                          | O que quebra se errar                     |
 |--------------------------------------|---------------------------------------|-------------------------------------------|
 | Cluster pequeno (< 8 GPUs)           | Continuous batching + PagedAttention  | Disaggregated: complexidade sem ganho     |
-| Cluster grande + SLA agressivo de TTFT | Disaggregated Serving                 | Pool único: TTFT ou utilization sofrem    |
+| Cluster grande + SLA agressivo de TTFT | Disaggregated serving                 | Pool único: TTFT ou utilização sofrem     |
 | Volume baixo                         | Serviço gerenciado                    | Self-managed: operação sem retorno        |
-| Necessidade de máximo throughput     | Speculative decoding + batching       | Sem speculative: deixa throughput na mesa |
+| Necessidade de máximo throughput     | Speculative decoding + batching       | Sem speculative decoding: throughput desperdiçado |
 | Equipe sem experiência em inference   | Evitar disaggregated no início         | Começar complexo: dívida operacional       |
 
 ---
 
 ## Checklist
 
-- [ ] Consigo explicar a diferença entre Prefill e Decode para um stakeholder?
-- [ ] Entendo por que continuous batching aumenta utilization?
-- [ ] Sei quando disaggregated serving vale a complexidade?
+- [ ] Consigo explicar a diferença entre prefill e decode para um stakeholder?
+- [ ] Entendo por que continuous batching aumenta a utilização?
+- [ ] Sei quando o disaggregated serving vale a complexidade?
 - [ ] Consigo mapear esses padrões para engines (vLLM, SGLang, Foundry)?
-- [ ] Entendo o impacto dessas escolhas no custo por milhão de tokens?
+- [ ] Entendo como essas escolhas afetam o custo por milhão de tokens?
 
 ---
 
-Próximo: RAG e Retrieval Architectures. Como o retrieval entra no caminho de latência e o que o arquiteto decide.
+Próximo: RAG e arquiteturas de retrieval, como o retrieval entra no caminho da latência e o que o arquiteto decide.

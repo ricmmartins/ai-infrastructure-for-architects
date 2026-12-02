@@ -1,12 +1,12 @@
-# Capítulo 2 — Training vs Inference vs Agents
+# Capítulo 2: Training vs inference vs agents
 
-Se você desenhar a arquitetura pensando só em inference, o training vai doer. Se desenhar só para training, o agent vai te falir.
+Uma arquitetura desenhada só em torno de inference vai sofrer com training. Uma desenhada só para training deixa um agente estourar a conta.
 
 ---
 
 ## O erro mais comum
 
-Tratar AI como “uma aplicação que usa GPU”. Isso gera arquiteturas que funcionam razoavelmente para um modo e quebram nos outros dois.
+Tratar AI como "uma aplicação que usa GPU". Isso gera arquiteturas que funcionam razoavelmente bem para um modo e quebram nos outros dois.
 
 ---
 
@@ -16,8 +16,8 @@ Tratar AI como “uma aplicação que usa GPU”. Isso gera arquiteturas que fun
 
 | Dimensão          | Training                          | Inference                              | Agents                                   |
 |-------------------|-----------------------------------|----------------------------------------|------------------------------------------|
-| Padrão de carga   | Batch, longo, previsível            | Online, bursty, latência-sensível        | Multi-step, variável, side-effects         |
-| Compute           | Alto utilization, collective ops  | Prefill (compute-bound) + Decode (memory-bound) | Múltiplas chamadas de inference           |
+| Padrão de carga   | Batch, longo, previsível            | Online, em rajadas, sensível a latência  | Multi-step, variável, com efeitos colaterais |
+| Compute           | Utilization alto, collective ops  | Prefill (compute-bound) + Decode (memory-bound) | Várias chamadas de inference              |
 | Networking        | InfiniBand / NVLink críticos        | Baixa latência, alto throughput         | Chamadas a tools + APIs externas         |
 | Estado            | Checkpoints + optimizer state     | KV cache (sessão)                       | Memória de longo prazo + contexto        |
 | Tolerância a falha | Checkpoint e resume obrigatórios   | Retry e fallback de modelo             | Orquestração + human-in-the-loop        |
@@ -28,25 +28,25 @@ Tratar AI como “uma aplicação que usa GPU”. Isso gera arquiteturas que fun
 
 ## Training
 
-Job de batch em larga escala. O objetivo é maximizar utilization durante horas ou semanas.
+Training é um job de batch grande, cujo objetivo é manter as GPUs ocupadas por horas ou semanas.
 
-O arquiteto decide: número de GPUs por nó, interconexão (NVLink vs InfiniBand), estratégia de paralelismo e frequência de checkpoints. Rede de alta banda deixa de ser opcional. Storage precisa aguentar escrita massiva. O custo dominante é GPU-hour.
+O arquiteto decide o número de GPUs por nó, a interconexão (NVLink vs InfiniBand), a estratégia de paralelismo e a frequência dos checkpoints. Rede de alta banda vira requisito, o storage precisa aguentar rajadas grandes de escrita e o custo dominante é GPU-hour.
 
 ---
 
 ## Inference
 
-Serviço online. Equilibrar TTFT e throughput.
+Inference é um serviço online que precisa equilibrar TTFT e throughput.
 
-Prefill é compute-bound. Decode é memory-bound. Continuous batching aumenta throughput e pode aumentar latência. Disaggregated serving melhora os dois e adiciona complexidade de rede. O arquiteto decide engine, quantização e se a complexidade de disaggregated vale o ganho.
+Prefill é compute-bound e decode é memory-bound. Continuous batching aumenta o throughput e pode aumentar a latência. Disaggregated serving melhora os dois, ao custo de mais complexidade de rede. O arquiteto escolhe a engine e a quantização, e decide se o disaggregated serving compensa essa complexidade.
 
 ---
 
 ## Agents
 
-Não é “inference mais inteligente”. É um loop que faz múltiplas chamadas, chama tools e mantém estado.
+Um agente é um loop que faz várias chamadas ao modelo, aciona tools e mantém estado, o que é bem diferente de uma inference mais esperta.
 
-Uma chamada de inference custa 1×. Um agent com 8 steps e 3 tools facilmente custa 10–20× em tokens e latência. O arquiteto decide onde orquestrar, quanto de memória de longo prazo é necessário, quando colocar human-in-the-loop e como isolar tools.
+Uma chamada de inference custa 1×. Um agente com 8 steps e 3 tools chega fácil a 10–20× em tokens e latência. O arquiteto decide onde a orquestração roda, quanta memória de longo prazo é necessária, quando uma pessoa aprova a ação e como isolar as tools.
 
 ---
 
@@ -55,33 +55,33 @@ Uma chamada de inference custa 1×. Um agent com 8 steps e 3 tools facilmente cu
 ![Framework de Decisão: Qual modo priorizar?](../assets/ch2-decision-framework.svg)
 
 1. O sistema precisa criar modelos novos ou só servir modelos existentes?
-2. A latência de resposta é crítica ou o throughput é mais importante?
-3. Existem side-effects?
-4. Qual é o orçamento de custo por interação aceitável?
+2. A latência de resposta é crítica ou o throughput pesa mais?
+3. Existem efeitos colaterais?
+4. Qual custo por interação é aceitável?
 5. Os dados podem sair do perímetro?
 
 ---
 
-## Quando usar / quando não usar
+## Quando usar e quando não usar
 
 | Necessidade                          | Foco principal     | O que quebra se misturar errado          |
 |--------------------------------------|--------------------|------------------------------------------|
-| Treinar ou fine-tune modelo grande   | Training           | Mesmo cluster de inference: jobs longos competem com SLA |
-| API de chat com SLA de latência       | Inference          | Agent sem controle de steps: custo e latência explodem |
-| Processo multi-step com tools        | Agents             | Sem observabilidade de steps: não sabe por que o custo subiu |
-| Mistura de treinamento e serviço      | Separar clusters   | Um cluster “faz tudo”: nenhum dos dois fica bem |
-| Volume baixo, rápido time-to-market  | Inference gerenciada | Self-hosted complexo no início: operação sem retorno |
+| Treinar ou fazer fine-tune de modelo grande | Training    | Mesmo cluster de inference: jobs longos competem com o SLA |
+| API de chat com SLA de latência       | Inference          | Agente sem controle de steps: custo e latência explodem |
+| Processo multi-step com tools        | Agents             | Sem observabilidade de steps: ninguém sabe por que o custo subiu |
+| Mistura de treinamento e serviço      | Separar clusters   | Um cluster que "faz tudo" não faz nada direito |
+| Volume baixo, time-to-market rápido  | Inference gerenciada | Self-hosted complexo desde o início: operação sem retorno |
 
 ---
 
 ## Checklist
 
 - [ ] Consigo explicar a diferença de networking entre training e inference?
-- [ ] Entendo por que disaggregated serving existe?
-- [ ] Sei estimar a amplificação de custo de um agent?
+- [ ] Entendo por que o disaggregated serving existe?
+- [ ] Sei estimar a amplificação de custo de um agente?
 - [ ] Tenho um framework para decidir se o sistema deve ser training-first, inference-first ou agent-first?
 - [ ] Consigo mapear esses trade-offs para decisões de Azure?
 
 ---
 
-Próximo: Compute, memória e conectividade. Onde os trade-offs de sistema encontram HBM, NVLink e InfiniBand.
+Próximo: Compute, memória e conectividade, onde os trade-offs de sistema encontram HBM, NVLink e InfiniBand.

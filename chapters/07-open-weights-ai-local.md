@@ -1,25 +1,23 @@
-# Capítulo 7 — Open Weights e AI Local
-## Quando self-host faz sentido e como desenhar arquiteturas híbridas
+# Capítulo 7: Open weights e AI local
+## Quando o self-hosting faz sentido e como desenhar arquiteturas híbridas
 
-> “Open weights não são automaticamente mais baratos. Eles são mais controláveis. O custo depende de como você opera.”
-
----
-
-## O que são Open Weights
-
-Open weights são modelos cujos pesos são disponibilizados publicamente (Llama, Mistral, Gemma, Phi, etc.). Você pode baixá-los, rodá-los localmente ou na sua infraestrutura e, em muitos casos, fine-tuná-los.
-
-Para o arquiteto, a pergunta não é “open weights são melhores?”. A pergunta é:
-
-**Em quais cenários o controle adicional justifica a complexidade operacional?**
+> "Open weights dão mais controle. Se também custam menos, depende de como você opera."
 
 ---
 
-## Quando Open Weights fazem sentido
+## O que são open weights
+
+Open weights são modelos com os pesos disponíveis publicamente (Llama, Mistral, Gemma, Phi e outros). Você pode baixá-los, rodá-los localmente ou na sua infraestrutura e, em muitos casos, fazer fine-tuning.
+
+Para o arquiteto, a pergunta útil é: em quais cenários o controle a mais justifica a complexidade operacional?
+
+---
+
+## Quando open weights fazem sentido
 
 ![Quando usar Open Weights](../assets/ch7-decision-open-weights.svg)
 
-| Fator                        | Favorece Open Weights              | Favorece API Fechada          |
+| Fator                        | Favorece open weights              | Favorece API fechada          |
 |------------------------------|------------------------------------|-------------------------------|
 | Data residency / compliance  | Dados não podem sair             | Dados podem ir para a API     |
 | Volume muito alto            | Custo por token menor em escala    | Volume baixo ou médio         |
@@ -30,16 +28,16 @@ Para o arquiteto, a pergunta não é “open weights são melhores?”. A pergun
 
 ---
 
-## Arquitetura Híbrida
+## Arquitetura híbrida
 
-A maioria das empresas maduras não escolhe um ou outro. Elas usam os dois.
+A maioria das empresas maduras usa os dois.
 
 ![Arquitetura Híbrida: Closed + Open Weights](../assets/ch7-hybrid-architecture.svg)
 
-**Padrão comum:**
-- Modelo fechado (Foundry / Azure OpenAI) para tarefas complexas ou de alta qualidade
-- Open weights self-hosted para tarefas de alto volume, dados sensíveis ou custo otimizado
-- Um router (ou política) decide qual caminho usar
+Um padrão comum:
+- Modelo fechado (Foundry / Azure OpenAI) para tarefas complexas ou que exigem alta qualidade
+- Open weights self-hosted para tarefas de alto volume, dados sensíveis ou otimização de custo
+- Um router (ou política) que decide o caminho de cada requisição
 
 ---
 
@@ -48,49 +46,46 @@ A maioria das empresas maduras não escolhe um ou outro. Elas usam os dois.
 | Engine       | Melhor para                  | Observação                          |
 |--------------|------------------------------|------------------------------------|
 | vLLM         | Alto throughput              | PagedAttention, muito usado        |
-| SGLang       | Baixa latência + structured   | Bom para agents                    |
-| Ollama       | Desenvolvimento local        | Simples, não é para produção alta   |
+| SGLang       | Baixa latência + saída estruturada | Bom para agentes             |
+| Ollama       | Desenvolvimento local        | Simples, não é para produção pesada |
 | llama.cpp    | CPU / edge                   | Quantização agressiva               |
 
-**Quantização** reduz o tamanho do modelo e o consumo de HBM, permitindo rodar modelos maiores em menos GPUs — com algum trade-off de qualidade.
+A quantização reduz o tamanho do modelo e o consumo de HBM, e assim modelos maiores rodam em menos GPUs, com alguma perda de qualidade.
 
 ---
 
 ## Decisões do arquiteto
 
-1. **Qual percentual do tráfego pode ir para open weights?**
-2. **Onde rodar?** (AKS + GPU, VMs, Foundry Model Catalog)
-3. **Como versionar e atualizar os modelos?**
-4. **Qual estratégia de fallback** se o modelo local falhar?
-5. **Como medir qualidade** comparada com o modelo fechado?
+1. Que parte do tráfego pode ir para open weights?
+2. Onde rodar? (AKS + GPU, VMs, catálogo de modelos do Foundry)
+3. Como versionar e atualizar os modelos?
+4. Qual é o fallback se o modelo local falhar?
+5. Como medir a qualidade em comparação com o modelo fechado?
 
 ---
 
-## Quando usar / quando não usar
+## Quando usar e quando não usar
 
 | Situação                              | Recomendação                          |
 |--------------------------------------|---------------------------------------|
 | Dados altamente sensíveis             | Open weights                          |
 | Volume baixo, precisa entregar rápido | API fechada                           |
 | Alto volume + dados mistos           | Arquitetura híbrida                   |
-| Necessidade de fine-tuning frequente | Open weights                          |
-| Equipe pequena sem experiência em GPU | Comece com API, evolua depois         |
+| Fine-tuning frequente                | Open weights                          |
+| Equipe pequena sem experiência em GPU | Comece com API e evolua depois        |
 
 ---
 
 ## Checklist do capítulo
 
-- [ ] Consigo explicar quando open weights são uma decisão de arquitetura e não só de custo?
+- [ ] Consigo explicar quando open weights são uma decisão de arquitetura, e não só de custo?
 - [ ] Entendo o padrão de arquitetura híbrida?
-- [ ] Sei os principais engines e quando usar cada um?
-- [ ] Tenho um framework para decidir entre API e self-hosted?
+- [ ] Conheço as principais engines e quando usar cada uma?
+- [ ] Tenho um framework para decidir entre API e self-hosting?
 - [ ] Consigo mapear isso para Azure (Foundry + AKS/ND-series)?
 
 ---
 
 ## O que vem a seguir
 
-Com o Capítulo 7 fechamos a **Part II — Core Patterns**.  
-No Capítulo 8 entramos na **Part III — Azure Architecture Patterns**, começando por **Microsoft Foundry e padrões de agentes**.
-
-Quer ajustes neste capítulo ou seguimos para o Capítulo 8?
+O Capítulo 7 fecha a Parte II (padrões centrais). O Capítulo 8 abre a Parte III (padrões de arquitetura no Azure), começando pelo Microsoft Foundry e pelos padrões de agentes.

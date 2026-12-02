@@ -1,12 +1,12 @@
-# Capítulo 14 — Hybrid e Multi-pattern Architectures
+# Capítulo 14: Arquiteturas híbridas e multi-padrão
 
-Arquiteturas reais raramente usam um único padrão. Elas combinam vários. O trabalho do arquiteto é definir onde cada padrão começa e termina, e o que acontece na fronteira.
+Arquiteturas reais costumam combinar vários padrões. O trabalho do arquiteto é definir onde cada padrão começa e termina, e o que acontece na fronteira.
 
 ---
 
 ## Por que híbridos aparecem
 
-Sistemas de produção misturam modelos fechados e open weights, RAG e agents, serviços gerenciados e self-hosted. Cada combinação resolve um problema e cria outro. O erro comum é espalhar a lógica de decisão por todo o sistema em vez de concentrá-la.
+Sistemas de produção misturam modelos fechados e open weights, RAG e agentes, serviços gerenciados e self-hosting. Cada combinação resolve um problema e cria outro. O erro comum é espalhar a lógica de decisão pelo sistema em vez de mantê-la num lugar só.
 
 ---
 
@@ -14,14 +14,14 @@ Sistemas de produção misturam modelos fechados e open weights, RAG e agents, s
 
 ![Padrões Híbridos Comuns](../assets/ch14-hybrid-patterns.svg)
 
-| Padrão Híbrido          | Quando usar                              | Benefício principal               | Quando não vale a pena                |
+| Padrão híbrido         | Quando usar                              | Benefício principal               | Quando não vale a pena                |
 |------------------------|------------------------------------------|----------------------------------|----------------------------------------|
-| Closed + Open          | Volume alto + qualidade em casos difíceis| Custo otimizado                  | Volume baixo ou equipe pequena         |
-| RAG + Agent            | Tarefas que precisam de dados e ação    | Capacidade maior                 | Tarefa simples que inference resolve   |
-| Managed + Self-hosted  | Transição ou controle seletivo          | Equilíbrio operação/controle     | Sem critério claro de roteamento       |
-| Prefill/Decode split   | Clusters grandes de inference            | Utilization melhor               | Clusters pequenos                      |
+| Fechado + aberto       | Volume alto + qualidade nos casos difíceis | Custo otimizado                | Volume baixo ou equipe pequena         |
+| RAG + agente           | Tarefas que precisam de dados e ação    | Mais capacidade                  | Tarefa simples que a inference resolve |
+| Gerenciado + self-hosted | Transição ou controle seletivo        | Equilíbrio entre operação e controle | Sem critério claro de roteamento   |
+| Separação prefill/decode | Clusters grandes de inference          | Utilização melhor                | Clusters pequenos                      |
 
-A maioria dos híbridos só se justifica depois que você mediu o problema que o padrão simples não resolve.
+A maioria dos híbridos só se justifica depois que você mede um problema que o padrão simples não resolve.
 
 ---
 
@@ -29,49 +29,49 @@ A maioria dos híbridos só se justifica depois que você mediu o problema que o
 
 ![Composição de Padrões](../assets/ch14-composition.svg)
 
-Um router (ou camada de orquestração) é o lugar onde a maioria das decisões de padrão deve acontecer:
+Um router (ou camada de orquestração) é onde a maioria das decisões de padrão deve acontecer:
 
 - Qual modelo usar?
 - Precisa de RAG?
-- Deve ir para um agent?
+- Deve ir para um agente?
 - Qual pool de inference?
 
-Concentrar a lógica ali evita que cada serviço invente sua própria regra. Também facilita medir custo, latência e qualidade por caminho.
+Manter essa lógica num lugar só evita que cada serviço invente a sua regra e facilita medir custo, latência e qualidade por caminho.
 
 ---
 
-## Princípios que evitam complexidade desnecessária
+## Princípios que seguram a complexidade
 
-Fronteiras claras. Cada padrão tem responsabilidade definida. Se não consegue explicar em uma frase o que aquele caminho faz, ele provavelmente está fazendo demais.
+Fronteiras claras: cada padrão tem uma responsabilidade definida. Se você não consegue dizer numa frase o que um caminho faz, ele provavelmente está fazendo demais.
 
-Observabilidade na fronteira. Meça custo, latência e qualidade em cada caminho. Sem isso você não sabe se o híbrido está ganhando ou só adicionando operação.
+Observabilidade na fronteira: meça custo, latência e qualidade em cada caminho. Sem isso, não dá para saber se o híbrido está compensando ou só somando trabalho de operação.
 
-Fallback. Tenha um caminho simples quando o caminho complexo falhar. Agents e routers complexos falham. O sistema precisa continuar funcionando.
+Fallback: mantenha um caminho simples para quando o complexo falhar. Agentes e routers complexos falham, e o sistema precisa continuar funcionando.
 
-Evolução gradual. Comece simples. Adicione o próximo padrão só quando houver evidência de que o atual não resolve.
+Evolução gradual: comece simples e só acrescente o próximo padrão quando houver evidência de que o atual não dá conta.
 
 ---
 
-## Quando usar / quando não usar
+## Quando usar e quando não usar
 
 | Situação                              | Abordagem                             | Motivo principal                  |
 |--------------------------------------|---------------------------------------|-----------------------------------|
-| Otimizar custo em volume alto        | Closed + Open com router              | Break-even mensurável             |
-| Tarefas complexas com dados          | RAG + Agent                           | Capacidade                        |
-| Equipe em transição                    | Managed + Self-hosted                 | Risco controlado                  |
+| Otimizar custo em volume alto        | Fechado + aberto com router           | Break-even mensurável             |
+| Tarefas complexas com dados          | RAG + agente                          | Capacidade                        |
+| Equipe em transição                    | Gerenciado + self-hosted              | Risco controlado                  |
 | Sistema ainda pequeno                | Evite híbridos                        | Complexidade prematura            |
-| Requisitos muito diferentes por request | Router bem definido                 | Decisão centralizada              |
+| Requisitos muito diferentes por requisição | Router bem definido              | Decisão centralizada              |
 
 ---
 
 ## Checklist
 
 - [ ] Consigo identificar quando um sistema realmente precisa de mais de um padrão?
-- [ ] A lógica de roteamento está concentrada ou espalhada?
+- [ ] A lógica de roteamento está num lugar só ou espalhada?
 - [ ] Cada caminho tem observabilidade de custo e qualidade?
-- [ ] Existe fallback simples?
-- [ ] Consigo explicar por que o híbrido é necessário e não só interessante?
+- [ ] Existe um fallback simples?
+- [ ] Consigo explicar por que o híbrido é necessário, além de interessante?
 
 ---
 
-Com este capítulo fechamos a Part IV. Próximo: Case Studies. É onde os padrões se encontram com restrições reais.
+Este capítulo fecha a Parte IV. Próximo: Estudos de caso, onde os padrões encontram restrições reais.
