@@ -54,10 +54,6 @@ Leia em ordem se estiver construindo a base. No dia a dia, vá direto para as ma
 
 Para cada conceito, pergunte como ele afeta compute, rede, storage, latência, custo e risco.
 
-## Diagramas
-
-Todos os diagramas seguem o skill [svg-diagrams-skill](https://github.com/ricmmartins/svg-diagrams-skill).
-
 ## Contribua
 
 Pull requests com melhorias, novos casos ou diagramas são bem-vindos.
