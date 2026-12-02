@@ -64,4 +64,4 @@ Pull requests com melhorias, novos casos ou diagramas são bem-vindos.
 
 ## Autor
 
-[Ricardo Martins](https://github.com/ricmmartins), Principal Cloud Solution Architect na Microsoft.
+[Ricardo Martins](https://github.com/ricmmartins), Principal Cloud & AI Solutions Engineer na Microsoft.
