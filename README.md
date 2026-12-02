@@ -6,7 +6,7 @@ Disponível em português: [Ler em português](https://github.com/ricmmartins/ai
 
 Practical material for architects (cloud, solution, enterprise) who need to understand how AI systems actually work and make deliberate decisions without becoming developers.
 
-Sibling project of [AI for Infra Pros](https://www.ai4infra.com/).
+Sibling project of [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros).
 
 ![AI for Architects](assets/ai4architects.png "AI for Architects")
 

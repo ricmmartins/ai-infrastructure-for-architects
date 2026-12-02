@@ -3,7 +3,7 @@
 
 The best AI system I have seen was designed by an architect, not a data scientist. That architect understood early that an AI workload does not behave like a regular application.
 
-This handbook is the sibling project of [AI for Infra Pros](https://www.ai4infra.com/). That material covers operations, deployment and troubleshooting; this one covers architecture decisions.
+This handbook is the sibling project of [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros). That material covers operations, deployment and troubleshooting; this one covers architecture decisions.
 
 ---
 
@@ -56,7 +56,7 @@ The architect does not need to write the training loop or the attention kernel. 
 
 These are system design decisions, and they set the shape of the architecture long before anyone writes code.
 
-For the operational side (running the cluster, GPU troubleshooting, IaC), see [AI for Infra Pros](https://www.ai4infra.com/).
+For the operational side (running the cluster, GPU troubleshooting, IaC), see [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros).
 
 ---
 

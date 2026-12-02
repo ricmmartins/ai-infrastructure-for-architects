@@ -58,7 +58,7 @@ You got what this handbook set out to give if you can:
 - Avoid unnecessary complexity
 - Design systems that balance capability, cost and risk
 
-For the operational side (deployment, troubleshooting, GPUs, IaC, monitoring), see the sibling project [AI for Infra Pros](https://www.ai4infra.com/).
+For the operational side (deployment, troubleshooting, GPUs, IaC, monitoring), see the sibling project [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros).
 
 ---
 
