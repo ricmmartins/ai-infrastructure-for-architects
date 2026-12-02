@@ -2,7 +2,7 @@
 
 Uma boa arquitetura de inference tira mais das GPUs que já tem antes de pedir mais GPU.
 
-Para a parte operacional de como rodar e investigar problemas dessas engines em produção, veja o [AI for Infra Pros](https://www.ai4infra.com/).
+Para a parte operacional de como rodar e investigar problemas dessas engines em produção, veja o [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros).
 
 ---
 

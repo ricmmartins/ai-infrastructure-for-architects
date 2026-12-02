@@ -6,7 +6,7 @@ Available in English: [Read in English](https://github.com/ricmmartins/ai-infras
 
 Material prático para arquitetos (cloud, solution, enterprise) que precisam entender como sistemas de AI realmente funcionam e decidir com consciência, sem virar desenvolvedores.
 
-Projeto irmão do [AI for Infra Pros](https://www.ai4infra.com/).
+Projeto irmão do [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros).
 
 ![AI for Architects](assets/ai4architects.png "AI for Architects")
 

@@ -58,7 +58,7 @@ O handbook cumpriu o seu papel se você conseguir:
 - Evitar complexidade desnecessária
 - Desenhar sistemas que equilibram capacidade, custo e risco
 
-Para a parte operacional (deployment, troubleshooting, GPU, IaC, monitoramento), veja o projeto irmão [AI for Infra Pros](https://www.ai4infra.com/).
+Para a parte operacional (deployment, troubleshooting, GPU, IaC, monitoramento), veja o projeto irmão [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros).
 
 ---
 

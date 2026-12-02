@@ -3,7 +3,7 @@
 
 O melhor sistema de AI que eu já vi foi desenhado por um arquiteto, não por um cientista de dados. Esse arquiteto entendeu cedo que um workload de AI não se comporta como uma aplicação comum.
 
-Este handbook é o projeto irmão do [AI for Infra Pros](https://www.ai4infra.com/). Aquele material cobre operação, deployment e troubleshooting; este cobre decisões de arquitetura.
+Este handbook é o projeto irmão do [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros). Aquele material cobre operação, deployment e troubleshooting; este cobre decisões de arquitetura.
 
 ---
 
@@ -56,7 +56,7 @@ O arquiteto não precisa escrever o loop de treinamento nem o kernel de attentio
 
 São decisões de system design, e elas definem o formato da arquitetura muito antes de alguém escrever código.
 
-Para a parte operacional (operar o cluster, troubleshooting de GPU, IaC), veja o [AI for Infra Pros](https://www.ai4infra.com/).
+Para a parte operacional (operar o cluster, troubleshooting de GPU, IaC), veja o [AI for Infra Pros](https://github.com/ricmmartins/ai-for-infra-pros).
 
 ---
 
