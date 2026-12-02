@@ -1,19 +1,19 @@
-# Chapter 6 — Agents and Agentic Systems
-## Perception, Planning, Action and cost amplification
+# Chapter 6: Agents and agentic systems
+## Perception, planning, action and cost amplification
 
-> “An agent is not smarter inference. It is a system that can multiply in cost and risk at every step.”
+> "An agent can multiply cost and risk at every step, which makes it a different system from a single inference call."
 
 ---
 
-## What an agent is for the architect
+## What an agent is, for the architect
 
 An agent is a system that:
-1. **Perceives** the current state
-2. **Plans** the next step
-3. **Acts** (calling a model, a tool or another system)
+1. Perceives the current state
+2. Plans the next step
+3. Acts (calls a model, a tool or another system)
 4. Repeats until it reaches the goal or a limit
 
-Unlike simple inference, the agent maintains state, makes intermediate decisions and can cause side-effects.
+Unlike simple inference, an agent keeps state, makes intermediate decisions and can cause side effects.
 
 ---
 
@@ -24,7 +24,7 @@ Unlike simple inference, the agent maintains state, makes intermediate decisions
 Each turn of the loop consumes:
 - Tokens (cost)
 - Time (latency)
-- Risk of failure or unexpected behavior
+- A chance of failure or unexpected behavior
 
 ---
 
@@ -39,7 +39,7 @@ Each turn of the loop consumes:
 | Agent with tools         | 8–15        | 12–20×        | 8–15×            |
 | Multi-agent              | 15–40       | 20–50×        | 15–30×           |
 
-**Architect's rule:** define a maximum number of steps and have cost observability per execution.
+The architect's rule: set a maximum number of steps and track cost per execution.
 
 ---
 
@@ -53,66 +53,66 @@ Each turn of the loop consumes:
 
 ---
 
-## Tools and side-effects
+## Tools and side effects
 
-Tools are how the agent interacts with the real world (APIs, databases, internal systems).
+Tools are how the agent touches the real world: APIs, databases, internal systems.
 
-**Architect decisions:**
+Decisions for the architect:
 - Which tools can the agent call?
 - Are they idempotent?
-- Is there human approval for critical actions?
-- How to isolate the blast radius of a misbehaving tool?
+- Does a person approve critical actions?
+- How do you limit the blast radius of a tool that misbehaves?
 
 ---
 
 ## Multi-agent
 
-Using several specialized agents can improve quality, but dramatically increases complexity and cost.
+Several specialized agents can improve quality, but they raise complexity and cost sharply.
 
-**When to consider:**
-- Tasks that require very different expertise
-- Need for debate or cross-verification
-- Systems where separation of responsibilities reduces risk
+Consider it for:
+- Tasks that need very different expertise
+- Cases that benefit from debate or cross-checking
+- Systems where separating responsibilities reduces risk
 
-**When to avoid:**
-- Most cases at the beginning
+Avoid it:
+- In most cases at the start
 - When cost and latency are critical
 
 ---
 
 ## Decision framework
 
-| Question                              | If yes →                          | If no →                      |
+| Question                              | If yes                            | If no                         |
 |---------------------------------------|-----------------------------------|-------------------------------|
-| Does the task require multiple steps? | Consider agent                    | Use simple inference          |
-| Are there side-effects?               | Add controls and HITL             | Can be more autonomous        |
+| Does the task require multiple steps? | Consider an agent                 | Use simple inference          |
+| Are there side effects?               | Add controls and HITL             | It can be more autonomous     |
 | Does cost per execution need to be predictable? | Limit steps + observability | Monitor and adjust later      |
-| Need long-term memory?                | Add external store                | Session context is enough     |
+| Do you need long-term memory?         | Add an external store             | Session context is enough     |
 
 ---
 
-## When to use / when not to use
+## When to use and when not to use
 
 | Situation                             | Recommendation                        |
 |--------------------------------------|---------------------------------------|
 | Single-step task                     | Simple inference                      |
-| Process with 3–7 well-defined steps | Agent with step limit                 |
+| Process with 3–7 well-defined steps | Agent with a step limit               |
 | Actions that change external systems | Agent + human-in-the-loop             |
 | Need for maximum autonomy            | Multi-agent (with care)               |
-| Tight cost budget                    | Avoid agents or limit strongly        |
+| Tight cost budget                    | Avoid agents or limit them strictly   |
 
 ---
 
 ## Chapter checklist
 
-- [ ] Can I explain the difference between inference and agent to a stakeholder?
+- [ ] Can I explain the difference between inference and an agent to a stakeholder?
 - [ ] Do I understand the cost amplification effect?
-- [ ] Do I know when to put human-in-the-loop?
-- [ ] Do I have a framework to decide if I need multi-agent?
-- [ ] Can I map an agent to Microsoft Foundry or custom orchestration?
+- [ ] Do I know when to put a human in the loop?
+- [ ] Do I have a framework to decide whether I need multi-agent?
+- [ ] Can I map an agent to Microsoft Foundry or to custom orchestration?
 
 ---
 
 ## What comes next
 
-In Chapter 7 we talk about **Open Weights and Local AI**. When self-hosting makes sense, what the real trade-offs are and how to design hybrid architectures.
+Chapter 7 covers open weights and local AI: when self-hosting makes sense, what the real trade-offs are and how to design hybrid architectures.

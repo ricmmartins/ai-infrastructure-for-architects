@@ -1,12 +1,12 @@
-# Chapter 5 — RAG and Retrieval Architectures
+# Chapter 5: RAG and retrieval architectures
 
-RAG is not a vector database with an LLM in front of it. It is the decision of where to put the truth and how much latency you accept for that.
+RAG is a decision about where the truth lives and how much latency you accept to reach it. A vector database with an LLM in front is only one way to implement that decision.
 
 ---
 
 ## Why it exists
 
-Models have knowledge frozen at training time. RAG brings external information at generation time. For the architect this is a trade-off of latency, freshness, cost and precision.
+A model's knowledge is frozen at training time. RAG brings in external information at generation time. For the architect, that is a trade-off among latency, freshness, cost and precision.
 
 ---
 
@@ -14,7 +14,7 @@ Models have knowledge frozen at training time. RAG brings external information a
 
 ![Basic RAG flow](../assets/ch5-rag-flow.svg)
 
-Query arrives, retrieval fetches documents, documents enter the context, model generates. Retrieval is on the latency path. Every millisecond in the search is a millisecond the user waits.
+A query arrives, retrieval fetches documents, the documents go into the context and the model generates. Retrieval sits on the latency path: every millisecond spent searching is a millisecond the user waits.
 
 ---
 
@@ -25,7 +25,7 @@ Query arrives, retrieval fetches documents, documents enter the context, model g
 | Pattern             | Complexity | Latency    | Precision    | When to use                          | When not to use                     |
 |---------------------|------------|------------|--------------|--------------------------------------|-------------------------------------|
 | Simple RAG          | Low        | Low        | Medium       | Static knowledge, FAQs               | Queries that need high precision    |
-| Hybrid Search       | Medium     | Medium     | High         | Most production cases                | Low volume where simple is enough   |
+| Hybrid search       | Medium     | Medium     | High         | Most production cases                | Low volume where simple is enough   |
 | Agentic RAG         | High       | High       | Very high    | Complex queries, multi-hop           | Aggressive latency SLA              |
 | Graph RAG           | High       | Medium-High| High         | Data with strong relationships       | Data without graph structure        |
 
@@ -33,25 +33,25 @@ Query arrives, retrieval fetches documents, documents enter the context, model g
 
 ## Decisions
 
-Where does the index live? Managed (Azure AI Search) reduces operations and charges per query. Self-hosted gives control and adds operations. At low volume, managed almost always wins.
+Where does the index live? A managed service (Azure AI Search, now called Foundry IQ on Microsoft Learn) reduces operations and charges per query. Self-hosting gives control and adds operations. At low volume, managed almost always wins.
 
-Retrieval strategy: pure vector is fast and misses exact matches. Hybrid improves precision in most cases. Reranking increases precision and adds 100–300 ms.
+Retrieval strategy: pure vector search is fast but misses exact matches. Hybrid search improves precision in most cases. Reranking raises precision further and adds 100–300 ms.
 
-Freshness: nearly static data accepts periodic reindexing. Data that changes frequently needs incremental indexing. Real-time data rarely fits traditional RAG without short cache.
+Freshness: data that barely changes can live with periodic reindexing. Data that changes often needs incremental indexing. Real-time data rarely fits traditional RAG without a short-lived cache.
 
-Each retrieval typically adds 50–200 ms. Agentic RAG can multiply the number of retrievals and the latency.
+Each retrieval typically adds 50–200 ms, and agentic RAG can multiply both the number of retrievals and the latency.
 
 ---
 
-## When to use / when not to use
+## When to use and when not to use
 
 | Situation                             | Recommendation                        | What breaks if wrong                      |
 |--------------------------------------|---------------------------------------|-------------------------------------------|
-| Internal company knowledge           | Hybrid RAG                            | Fine-tuning only: data becomes outdated   |
+| Internal company knowledge           | Hybrid RAG                            | Fine-tuning only: the data goes stale     |
 | Data that changes constantly         | RAG with incremental indexing         | Fine-tuning: too slow                     |
-| Need for source citation             | RAG                                   | Without RAG: model invents the source     |
-| Purely generative task               | No RAG                                | RAG: unnecessary latency                  |
-| Very high volume + static data       | Evaluate fine-tuning or cache         | Pure RAG: cost per query rises            |
+| Need to cite sources                 | RAG                                   | Without RAG: the model invents the source |
+| Purely generative task               | No RAG                                | RAG: latency with no benefit              |
+| Very high volume + static data       | Evaluate fine-tuning or a cache       | Pure RAG: cost per query rises            |
 
 ---
 
@@ -65,4 +65,4 @@ Each retrieval typically adds 50–200 ms. Agentic RAG can multiply the number o
 
 ---
 
-Next: Agents and Agentic Systems. Where the system stops only answering and starts acting.
+Next: Agents and agentic systems, where the system stops only answering and starts acting.

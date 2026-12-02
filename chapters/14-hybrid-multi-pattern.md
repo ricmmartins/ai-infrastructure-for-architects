@@ -1,12 +1,12 @@
-# Chapter 14 — Hybrid and Multi-pattern Architectures
+# Chapter 14: Hybrid and multi-pattern architectures
 
-Real architectures rarely use a single pattern. They combine several. The architect's job is to define where each pattern starts and ends, and what happens at the boundary.
+Real architectures usually combine several patterns. The architect's job is to define where each pattern starts and ends, and what happens at the boundary.
 
 ---
 
 ## Why hybrids appear
 
-Production systems mix closed models and open weights, RAG and agents, managed services and self-hosted. Each combination solves one problem and creates another. The common mistake is to spread the decision logic throughout the system instead of concentrating it.
+Production systems mix closed models and open weights, RAG and agents, managed services and self-hosting. Each combination solves one problem and creates another. The common mistake is spreading the decision logic across the system instead of keeping it in one place.
 
 ---
 
@@ -14,51 +14,51 @@ Production systems mix closed models and open weights, RAG and agents, managed s
 
 ![Common Hybrid Patterns](../assets/ch14-hybrid-patterns.svg)
 
-| Hybrid Pattern          | When to use                              | Main benefit                     | When it is not worth it                |
+| Hybrid pattern          | When to use                              | Main benefit                     | When it is not worth it                |
 |-------------------------|------------------------------------------|----------------------------------|----------------------------------------|
-| Closed + Open           | High volume + quality in hard cases      | Optimized cost                   | Low volume or small team               |
-| RAG + Agent             | Tasks that need data and action          | Greater capability               | Simple task that inference solves      |
-| Managed + Self-hosted   | Transition or selective control          | Operations/control balance       | No clear routing criterion             |
-| Prefill/Decode split    | Large inference clusters                 | Better utilization               | Small clusters                         |
+| Closed + open           | High volume + quality on hard cases      | Optimized cost                   | Low volume or small team               |
+| RAG + agent             | Tasks that need data and action          | More capability                  | A simple task that inference solves    |
+| Managed + self-hosted   | Transition or selective control          | Balance of operations and control | No clear routing criterion            |
+| Prefill/decode split    | Large inference clusters                 | Better utilization               | Small clusters                         |
 
-Most hybrids are only justified after you have measured the problem that the simple pattern does not solve.
+Most hybrids are only justified once you have measured a problem the simple pattern does not solve.
 
 ---
 
-## The router as boundary
+## The router as the boundary
 
 ![Pattern Composition](../assets/ch14-composition.svg)
 
-A router (or orchestration layer) is the place where most pattern decisions should happen:
+A router (or orchestration layer) is where most pattern decisions should happen:
 
 - Which model to use?
 - Does it need RAG?
 - Should it go to an agent?
 - Which inference pool?
 
-Concentrating the logic there prevents each service from inventing its own rule. It also makes it easier to measure cost, latency and quality per path.
+Keeping that logic in one place stops each service from inventing its own rule, and it makes cost, latency and quality easier to measure per path.
 
 ---
 
-## Principles that avoid unnecessary complexity
+## Principles that keep complexity down
 
-Clear boundaries. Each pattern has a defined responsibility. If you cannot explain in one sentence what that path does, it is probably doing too much.
+Clear boundaries: each pattern has a defined responsibility. If you cannot say in one sentence what a path does, it is probably doing too much.
 
-Observability at the boundary. Measure cost, latency and quality on each path. Without this you do not know whether the hybrid is winning or just adding operations.
+Observability at the boundary: measure cost, latency and quality on each path. Without it, you cannot tell whether the hybrid is paying off or just adding operations work.
 
-Fallback. Have a simple path when the complex path fails. Agents and complex routers fail. The system needs to keep working.
+Fallback: keep a simple path for when the complex one fails. Agents and complex routers do fail, and the system has to keep working.
 
-Gradual evolution. Start simple. Add the next pattern only when there is evidence that the current one does not solve.
+Gradual evolution: start simple, and add the next pattern only when there is evidence the current one falls short.
 
 ---
 
-## When to use / when not to use
+## When to use and when not to use
 
 | Situation                             | Approach                              | Main reason                       |
 |--------------------------------------|---------------------------------------|-----------------------------------|
-| Optimize cost at high volume         | Closed + Open with router             | Measurable break-even             |
-| Complex tasks with data              | RAG + Agent                           | Capability                        |
-| Team in transition                   | Managed + Self-hosted                 | Controlled risk                   |
+| Optimize cost at high volume         | Closed + open with a router           | Measurable break-even             |
+| Complex tasks with data              | RAG + agent                           | Capability                        |
+| Team in transition                   | Managed + self-hosted                 | Controlled risk                   |
 | System still small                   | Avoid hybrids                         | Premature complexity              |
 | Very different requirements per request | Well-defined router                 | Centralized decision              |
 
@@ -66,12 +66,12 @@ Gradual evolution. Start simple. Add the next pattern only when there is evidenc
 
 ## Checklist
 
-- [ ] Can I identify when a system really needs more than one pattern?
-- [ ] Is the routing logic concentrated or spread out?
+- [ ] Can I tell when a system really needs more than one pattern?
+- [ ] Is the routing logic in one place or spread out?
 - [ ] Does each path have cost and quality observability?
 - [ ] Is there a simple fallback?
-- [ ] Can I explain why the hybrid is necessary and not just interesting?
+- [ ] Can I explain why the hybrid is necessary, beyond being interesting?
 
 ---
 
-With this chapter we close Part IV. Next: Case Studies. This is where patterns meet real constraints.
+This chapter closes Part IV. Next: Case studies, where the patterns meet real constraints.

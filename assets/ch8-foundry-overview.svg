@@ -2,7 +2,7 @@
   <title>Microsoft Foundry Overview for Architects</title>
   <desc>Main layers of Microsoft Foundry from a system design point of view.</desc>
 
-  <text x="360" y="35" text-anchor="middle" font-weight="bold" font-size="18" fill="#1a3a5c">Microsoft Foundry — Architect's View</text>
+  <text x="360" y="35" text-anchor="middle" font-weight="bold" font-size="18" fill="#1a3a5c">Microsoft Foundry: the architect's view</text>
 
   <!-- Models -->
   <rect x="40" y="70" width="200" height="70" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2"/>

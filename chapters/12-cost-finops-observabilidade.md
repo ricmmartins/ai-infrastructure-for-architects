@@ -1,6 +1,6 @@
-# Chapter 12 — Cost, FinOps and Observability
+# Chapter 12: Cost, FinOps and observability
 
-In AI cost is not a consequence. It is a design variable. Decisions about model, context, steps and utilization change cost by orders of magnitude.
+In AI, cost is a design variable you set up front. Choices about model, context, steps and utilization change it by orders of magnitude.
 
 ---
 
@@ -8,18 +8,18 @@ In AI cost is not a consequence. It is a design variable. Decisions about model,
 
 ![Main Cost Drivers in AI](../assets/ch12-cost-drivers.svg)
 
-| Driver              | What it influences                        | Architect lever                        |
+| Driver              | What it influences                        | Architect's lever                      |
 |---------------------|-------------------------------------------|----------------------------------------|
 | Compute (GPU)       | Utilization, GPU type, usage time         | Batching, quantization, right-sizing   |
 | Tokens              | Input/output size, agent steps            | Limit context and steps                |
-| Data & Storage      | Training data volume, vector DB           | Lifecycle, retention                   |
+| Data & storage      | Training data volume, vector DB           | Lifecycle, retention                   |
 | Network             | Egress, data transfer                     | Co-location, Private Link              |
 
 ---
 
 ## Cost model by mode
 
-| Mode          | Main cost unit                 | How to control                           |
+| Mode          | Main cost unit                 | How to control it                        |
 |---------------|--------------------------------|------------------------------------------|
 | Training      | GPU-hours                      | Job duration, parallelism efficiency     |
 | Inference     | Cost per million tokens        | Model, quantization, batching            |
@@ -34,40 +34,40 @@ In AI cost is not a consequence. It is a design variable. Decisions about model,
 
 Three levels:
 
-1. Infrastructure — GPU utilization, latency, errors.
-2. Model — tokens per request, TTFT, quality.
-3. Agent / Application — number of steps, tool calls, cost per execution.
+1. Infrastructure: GPU utilization, latency, errors.
+2. Model: tokens per request, TTFT, quality.
+3. Agent / application: number of steps, tool calls, cost per execution.
 
-Without the third level you do not know why an agent's cost exploded.
+Without the third level, nobody can tell why an agent's cost exploded.
 
 ---
 
 ## FinOps practices
 
-Consistent tagging gives visibility by team or product. Budgets and alerts avoid surprises. GPU right-sizing reduces waste. Step limits on agents control amplification. Periodic model evaluation allows switching to a cheaper option when quality accepts it.
+Consistent tagging shows cost by team or product. Budgets and alerts prevent surprises. Right-sizing GPUs cuts waste. Step limits on agents keep amplification in check. Evaluating models periodically lets you switch to a cheaper one when quality allows.
 
 ---
 
-## When to use / when not to use
+## When to use and when not to use
 
-| Situation                             | Approach                              | What breaks if you do not              |
+| Situation                             | Approach                              | What breaks if you skip it             |
 |--------------------------------------|---------------------------------------|----------------------------------------|
-| High volume inference                | Optimize utilization and quantization | Pays for idle GPU or larger model than needed |
-| Agents in production                 | Strict step limits + observability    | Cost per execution without ceiling     |
-| Frequent training                    | Monitor GPU-hours closely             | Long jobs without visibility           |
+| High-volume inference                | Optimize utilization and quantization | You pay for idle GPUs or a bigger model than needed |
+| Agents in production                 | Strict step limits + observability    | Cost per execution with no ceiling     |
+| Frequent training                    | Watch GPU-hours closely               | Long jobs with no visibility           |
 | Pilot project                        | Accept higher cost at the start       | Optimizing too early delays delivery   |
-| Need for predictability              | Managed models + limits               | Self-managed without capacity: surprise |
+| Need for predictability              | Managed models + limits               | Self-managed without the capacity to run it: surprises |
 
 ---
 
 ## Checklist
 
 - [ ] Can I identify the main cost drivers of an AI system?
-- [ ] Do I know the difference in cost model between training, inference and agents?
-- [ ] Do I understand why agent observability is different from traditional observability?
-- [ ] Do I have FinOps practices applicable to AI workloads?
-- [ ] Can I estimate the impact of an architecture decision on cost?
+- [ ] Do I know how the cost model differs between training, inference and agents?
+- [ ] Do I understand why agent observability differs from traditional observability?
+- [ ] Do I have FinOps practices that apply to AI workloads?
+- [ ] Can I estimate how an architecture decision affects cost?
 
 ---
 
-Next: Security, Privacy and Compliance. Where sensitive data and agents with side-effects change the design.
+Next: Security, privacy and compliance, where sensitive data and agents with side effects change the design.
