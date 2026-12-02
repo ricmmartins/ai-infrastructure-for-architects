@@ -8,6 +8,8 @@ Practical material for architects (Cloud, Solution, Enterprise) who need to unde
 
 Sibling project of [AI for Infra Pros](https://www.ai4infra.com/).
 
+![AI for Architects](assets/ai4architects.png "AI for Architects")
+
 ## Who it is for
 
 Architects who work with advanced AI clients and need to:
