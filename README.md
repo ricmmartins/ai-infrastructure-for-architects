@@ -54,10 +54,6 @@ Read it in order if you are building a foundation. In day-to-day work, go straig
 
 For every concept, ask how it affects compute, network, storage, latency, cost and risk.
 
-## Diagrams
-
-All diagrams follow the [svg-diagrams-skill](https://github.com/ricmmartins/svg-diagrams-skill).
-
 ## Contribute
 
 Pull requests with improvements, new cases or diagrams are welcome.
