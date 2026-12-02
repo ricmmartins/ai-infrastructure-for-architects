@@ -8,6 +8,8 @@ Material prático para arquitetos (Cloud, Solution, Enterprise) que precisam ent
 
 Projeto irmão do [AI for Infra Pros](https://www.ai4infra.com/).
 
+![AI for Architects](assets/ai4architects.png "AI for Architects")
+
 ## Para quem é
 
 Arquitetos que trabalham com clientes avançados em AI e precisam:
